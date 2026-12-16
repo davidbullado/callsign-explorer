@@ -47,7 +47,13 @@ export interface ISearchResult {
     prefixes: string[];
     /** cell to zoom to, when there is a single one */
     target?: string;
+    /** one line about it, under the title of an exported image */
+    detail?: string;
 }
+
+const CONTINENTS: { [k: string]: string } = {
+    EU: "Europe", AS: "Asia", AF: "Africa", NA: "North America", SA: "South America", OC: "Oceania", AN: "Antarctica",
+};
 
 export class CallsignDB {
     readonly holders: string[] = [];
@@ -261,6 +267,23 @@ export class CallsignDB {
         return cells;
     }
 
+    /** number of three-character series allocated to any holder */
+    allocatedCount(): number {
+        let n = 0;
+        for (let h = 0; h < this.holders.length; h++) {
+            n += this.seriesCount(h);
+        }
+        return n || 1;
+    }
+
+    /** "Ethiopia · DXCC Ethiopia" */
+    prefixDetail(prefix: string): string {
+        const o = this.owner(prefix);
+        const itu = o >= 0 ? shortName(this.holders[o]) : o === MIXED ? "Several ITU holders" : "No ITU holder";
+        const e = this.dxcc(prefix);
+        return e ? `ITU: ${itu} · DXCC: ${this.entities[e.entity].name}` : `ITU: ${itu}`;
+    }
+
     /** number of three-character series held (letters in third position only) */
     seriesCount(holder: number): number {
         let n = 0;
@@ -309,10 +332,11 @@ export class CallsignDB {
             const cq = Number(zone[1]);
             const prefixes = [...this.byPrefix.values()]
                 .filter((e) => e.cq === cq && e.prefix.length <= 4).map((e) => e.prefix);
-            return prefixes.length ? [{ kind: "zone", label: `CQ zone ${cq}`, info: `/info/zone/${cq}`, prefixes }] : [];
+            return prefixes.length ? [{ kind: "zone", label: `CQ zone ${cq}`, info: `/info/zone/${cq}`, prefixes,
+                detail: `${prefixes.length} prefixes of the DXCC entities in this zone` }] : [];
         }
         const asPrefix: ISearchResult[] = /^[0-9A-Z]{1,4}$/.test(up)
-            ? [{ kind: "prefix", label: up, info: `/info/${up}`, prefixes: [up], target: up }] : [];
+            ? [{ kind: "prefix", label: up, info: `/info/${up}`, prefixes: [up], target: up, detail: this.prefixDetail(up) }] : [];
         // a short query with a digit, or of one or two characters, is a prefix;
         // "Fiji", "Peru", "Iran" may be names too: both are offered
         if (asPrefix.length && (/[0-9]/.test(up) || up.length <= 2)) {
@@ -322,19 +346,26 @@ export class CallsignDB {
             const r = this.resolveCall(up);
             const cell = r.entry && !r.exact && r.entry.prefix.length <= 4 ? r.entry.prefix
                 : r.base.slice(0, Math.min(3, r.base.length));
-            return [{ kind: "callsign", label: up, info: `/info/call/${encodeURIComponent(up)}`, prefixes: [cell], target: cell }];
+            const en = r.entry ? this.entities[r.entry.entity] : null;
+            return [{ kind: "callsign", label: up, info: `/info/call/${encodeURIComponent(up)}`, prefixes: [cell], target: cell,
+                detail: en && r.entry ? `${en.name} · CQ zone ${r.entry.cq} · ITU zone ${r.entry.itu} · ${CONTINENTS[r.entry.continent] || r.entry.continent}`
+                    : "No DXCC entity found" }];
         }
         const f = fold(q);
         const results: ISearchResult[] = [];
         this.holders.forEach((name, h) => {
             if (fold(name).includes(f)) {
-                results.push({ kind: "holder", label: shortName(name), info: `/info/holder/${h}`, prefixes: this.cellsOfHolder(h) });
+                const n = this.seriesCount(h);
+                const share = n / this.allocatedCount() * 100;
+                results.push({ kind: "holder", label: shortName(name), info: `/info/holder/${h}`, prefixes: this.cellsOfHolder(h),
+                    detail: `${n} ITU series of three characters, ${share >= 1 ? share.toFixed(1) : share.toPrecision(2)}% of the allocated series` });
             }
         });
         this.entities.forEach((e, i) => {
             if (fold(e.name).includes(f)) {
                 const prefixes = this.prefixesOf(i).filter((p) => p.length <= 4);
-                results.push({ kind: "entity", label: `${e.name} (DXCC ${e.primary})`, info: `/info/entity/${i}`, prefixes });
+                results.push({ kind: "entity", label: `${e.name} (DXCC ${e.primary})`, info: `/info/entity/${i}`, prefixes,
+                    detail: `${prefixes.length} prefixes · CQ zone ${e.cq} · ITU zone ${e.itu} · ${CONTINENTS[e.continent] || e.continent}` });
             }
         });
         // names starting with the query first

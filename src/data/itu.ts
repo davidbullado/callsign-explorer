@@ -52,5 +52,8 @@ export function parseItuTable(html: string): IItuSeries[] {
 
 /** "Fiji (Republic of)" -> "Fiji" */
 export function shortName(holder: string): string {
+    if (holder === "United Kingdom of Great Britain and Northern Ireland") {
+        return "United Kingdom";
+    }
     return holder.replace(/\s*\((?:[^()]|\([^()]*\))*\)/g, "").replace(/\s+/g, " ").trim() || holder;
 }

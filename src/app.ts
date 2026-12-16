@@ -62,7 +62,15 @@ app.use((req, res, next) => {
 });
 app.use("/vendor/leaflet", express.static(path.join(ROOT, "node_modules", "leaflet", "dist"), { maxAge: "7d" }));
 app.use("/vendor/flags", express.static(path.join(ROOT, "node_modules", "flag-icons", "flags", "4x3"), { maxAge: "7d" }));
-app.use(express.static(path.join(ROOT, "public"), { maxAge: "1h" }));
+app.use(express.static(path.join(ROOT, "public"), {
+    maxAge: "1h",
+    // the page's modules import each other without a version: always checked
+    setHeaders: (res, file) => {
+        if (file.endsWith(".js")) {
+            res.setHeader("Cache-Control", "no-cache");
+        }
+    },
+}));
 
 app.locals.shortName = shortName;
 app.locals.indexColor = indexColor;

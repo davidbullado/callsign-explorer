@@ -139,7 +139,11 @@ function label(prefix: string, l: ICellLook, x: number, y: number, size: number,
     const flag = l.flag && flagDataUri(l.flag) ? l.flag : null;
     let lines: string[] = [];
     let nfs = Math.max(7, Math.min(18, size / 9));
-    if (size >= MIN_NAME && (l.name || flag)) {
+    if (size < MIN_NAME && flag) {
+        // too small for the name: the flag under the prefix
+        nfs = size * 0.22;
+        lines = [""];
+    } else if (size >= MIN_NAME && (l.name || flag)) {
         const maxLines = size >= 110 ? 3 : 2;
         // the longest word decides the font size, down to 7 px
         const longest = Math.max(...(l.name || " ").split(/\s+/).map((w) => w.length));

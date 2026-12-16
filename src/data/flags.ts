@@ -50,7 +50,7 @@ const HOLDERS: { [name: string]: string } = {
     "Tajikistan": "tj", "Tanzania": "tz", "Thailand": "th", "Timor-Leste": "tl", "Togolese Republic": "tg",
     "Tonga": "to", "Trinidad and Tobago": "tt", "Tunisia": "tn", "Turkmenistan": "tm", "Tuvalu": "tv",
     "Uganda": "ug", "Ukraine": "ua", "United Arab Emirates": "ae",
-    "United Kingdom of Great Britain and Northern Ireland": "gb", "United Nations": "un",
+    "United Kingdom": "gb", "United Nations": "un",
     "United States of America": "us", "Uruguay": "uy", "Uzbekistan": "uz", "Vanuatu": "vu",
     "Vatican City State": "va", "Venezuela": "ve", "Viet Nam": "vn", "Yemen": "ye", "Zambia": "zm",
     "Zimbabwe": "zw",

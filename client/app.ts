@@ -1,5 +1,6 @@
 import type * as Leaflet from "leaflet";
 declare const L: typeof Leaflet;
+import { exportImage, IView } from "./exportImage.js";
 
 const ALPHABET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const GRID = 6;
@@ -13,6 +14,7 @@ interface ISearchResult {
     info: string;
     prefixes: string[];
     target?: string;
+    detail?: string;
 }
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -22,6 +24,12 @@ const info = $("info");
 const resultsBox = $("results");
 const input = $("q") as HTMLInputElement;
 const modeSelect = $("mode") as HTMLSelectElement;
+const COLORINGS: { [mode: string]: string } = { itu: "ITU holder", dxcc: "DXCC entity", continent: "Continent" };
+
+/** what the map shows: a search highlighted, or a selected prefix */
+let highlighted: ISearchResult | null = null;
+let selectedPrefix: string | null = null;
+let exporting = false;
 
 function cellRect(prefix: string) {
     let x = 0, y = 0, size = 1;
@@ -121,6 +129,7 @@ function fitOptions(pad: number, maxZoom: number): Leaflet.FitBoundsOptions {
 
 function select(prefix: string, infoUrl?: string, zoom: boolean = true) {
     selection.clearLayers();
+    selectedPrefix = prefix;
     L.rectangle(cellBounds(prefix), { color: "#d9480f", weight: 3, fill: false, interactive: false }).addTo(selection);
     if (zoom) {
         map.flyToBounds(cellBounds(prefix), fitOptions(40, Math.min(11, 2 * prefix.length + 1)));
@@ -128,11 +137,26 @@ function select(prefix: string, infoUrl?: string, zoom: boolean = true) {
     showInfo(infoUrl || `/info/${prefix}`);
 }
 
-function showHighlight(r: ISearchResult) {
+function clearHighlight() {
     highlight.clearLayers();
+    highlighted = null;
+    document.getElementById("exportAll")?.remove();
+}
+
+function showHighlight(r: ISearchResult) {
+    clearHighlight();
     if (!r.prefixes.length) {
         return;
     }
+    highlighted = r;
+    // the whole map with this search, as an image
+    const button = document.createElement("button");
+    button.id = "exportAll";
+    button.type = "button";
+    button.className = "export";
+    button.textContent = "Save the whole map as an image";
+    button.addEventListener("click", () => runExport(r.label, r.detail || "", r.prefixes, undefined));
+    resultsBox.append(button);
     let bounds: Leaflet.LatLngBounds | null = null;
     for (const p of r.prefixes.slice(0, 2000)) {
         const b = cellBounds(p);
@@ -146,10 +170,11 @@ function showHighlight(r: ISearchResult) {
 
 function choose(r: ISearchResult) {
     if (r.target) {
-        highlight.clearLayers();
+        clearHighlight();
         select(r.target, r.info);
     } else {
         selection.clearLayers();
+        selectedPrefix = null;
         showHighlight(r);
         showInfo(r.info);
     }
@@ -166,7 +191,7 @@ async function search(q: string) {
     const data: { results: ISearchResult[] } = await res.json();
     if (!data.results.length) {
         panel.classList.add("open");
-        highlight.clearLayers();
+        clearHighlight();
         info.innerHTML = "";
         resultsBox.innerHTML = "<p>No callsign, prefix, country or entity matches.</p>";
         return;
@@ -216,7 +241,7 @@ map.on("click", (ev: Leaflet.LeafletMouseEvent) => {
     }
     const prefix = prefixAt(x, y, level);
     resultsBox.innerHTML = "";
-    highlight.clearLayers();
+    clearHighlight();
     setQuery(prefix);
     select(prefix, undefined, false);
 });
@@ -230,13 +255,14 @@ panel.addEventListener("click", async (ev) => {
     if (a.dataset.prefix) {
         ev.preventDefault();
         resultsBox.innerHTML = "";
-        highlight.clearLayers();
+        clearHighlight();
         setQuery(a.dataset.prefix);
         select(a.dataset.prefix);
     } else if (a.dataset.info) {
         ev.preventDefault();
         resultsBox.innerHTML = "";
         selection.clearLayers();
+        selectedPrefix = null;
         setQuery(a.dataset.search || "");
         showInfo(a.dataset.info);
         if (a.dataset.search) {
@@ -253,3 +279,105 @@ panel.addEventListener("click", async (ev) => {
 if (input.value) {
     search(input.value);
 }
+
+// ---------------------------------------------------------------------------
+// Images of the map
+// ---------------------------------------------------------------------------
+
+async function lookup(prefix: string): Promise<ISearchResult | null> {
+    try {
+        const res = await fetch("/search?q=" + encodeURIComponent(prefix));
+        const data: { results: ISearchResult[] } = await res.json();
+        return data.results.find((r) => r.kind === "prefix") || null;
+    } catch {
+        return null;
+    }
+}
+
+/** draw and download the image; the buttons wait meanwhile */
+function runExport(title: string, subtitle: string, prefixes: string[], view?: IView) {
+    if (exporting) {
+        return;
+    }
+    exporting = true;
+    const buttons = document.querySelectorAll<HTMLElement>("#exportAll, .camera-control a");
+    buttons.forEach((b) => { b.setAttribute("aria-disabled", "true"); b.classList.add("busy"); });
+    exportImage({
+        title, subtitle, view,
+        coloring: COLORINGS[mode] || mode,
+        mode,
+        tileVersion: version,
+        cells: prefixes.slice(0, 5000).map(cellRect),
+    }, (error?: string) => {
+        exporting = false;
+        buttons.forEach((b) => { b.removeAttribute("aria-disabled"); b.classList.remove("busy"); });
+        if (error) {
+            window.alert(error);
+        }
+    });
+}
+
+/**
+ * The part of the map on screen (camera button). Its title is the search,
+ * the selected prefix or, without either, the prefix around the center of
+ * the screen that is about the size of the screen.
+ */
+async function exportView() {
+    if (exporting) {
+        return;
+    }
+    const zoom = map.getZoom();
+    const tileZoom = Math.round(zoom);
+    const ratio = Math.pow(2, tileZoom - zoom);
+    const size = map.getSize();
+    const origin = map.project(map.containerPointToLatLng([0, 0]), tileZoom);
+    // only the map: the black around it is left out
+    const world = 256 * Math.pow(2, tileZoom);
+    const x0 = Math.max(0, Math.round(origin.x)), y0 = Math.max(0, Math.round(origin.y));
+    const x1 = Math.min(world, Math.round(origin.x + size.x * ratio));
+    const y1 = Math.min(world, Math.round(origin.y + size.y * ratio));
+    if (x1 <= x0 || y1 <= y0) {
+        return;
+    }
+    const view: IView = { zoom: tileZoom, x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
+    if (highlighted) {
+        runExport(highlighted.label, highlighted.detail || "", highlighted.prefixes, view);
+        return;
+    }
+    if (selectedPrefix) {
+        const r = await lookup(selectedPrefix);
+        runExport(input.value.trim() || selectedPrefix, r?.detail || "", [selectedPrefix], view);
+        return;
+    }
+    // the prefix at the center, about as large as the screen
+    const center = map.project(map.getCenter(), tileZoom);
+    const side = Math.max(view.width, view.height);
+    let level = 1;
+    while (level < MAX_LEVEL && world / Math.pow(GRID, level + 1) >= side / 2) {
+        level++;
+    }
+    const cx = Math.min(0.999999, Math.max(0, center.x / world)), cy = Math.min(0.999999, Math.max(0, center.y / world));
+    const prefix = world / GRID >= side ? prefixAt(cx, cy, level) : "";
+    const r = prefix ? await lookup(prefix) : null;
+    runExport(prefix ? `Prefix ${prefix}` : "Every callsign prefix", r?.detail || "The ITU series of each country, and the DXCC entities", [], view);
+}
+
+// camera: the part of the map on screen as an image
+const CameraControl = L.Control.extend({
+    onAdd() {
+        const container = L.DomUtil.create("div", "leaflet-bar camera-control");
+        const button = L.DomUtil.create("a", "", container) as HTMLAnchorElement;
+        button.href = "#";
+        button.title = "Save this view as an image";
+        button.setAttribute("role", "button");
+        button.setAttribute("aria-label", "Save this view as an image");
+        button.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg>';
+        L.DomEvent.disableClickPropagation(container);
+        L.DomEvent.on(button, "click", (e: Event) => {
+            L.DomEvent.preventDefault(e);
+            exportView();
+        });
+        return container;
+    },
+});
+new CameraControl({ position: "topleft" }).addTo(map);
