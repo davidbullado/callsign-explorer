@@ -59,3 +59,15 @@ The server (Express, TypeScript) draws the map as SVG tiles shown with
 [Leaflet](https://leafletjs.com) (`CRS.Simple`): the whole space is one
 256-pixel tile at zoom 0. Tile URLs carry a version computed from the data and
 the code, so browsers can keep them. The info panels are pug fragments.
+
+## Deployment
+
+`deploy/deploy.sh` runs `deploy/setup-droplet.sh` of the `production` branch on
+the droplet (SSH alias `ipv4explorer`, or `DEPLOY_HOST=user@host`). The site
+lives next to IPv4 Explorer without touching it: its own user
+(`/opt/callsign-explorer`), systemd instances `callsign@3100` and
+`callsign@3101` (a new version starts next to the running one, then nginx
+switches to it), a watchdog, and an nginx site for `callsign.dev.sarl` that
+only answers Cloudflare, with the Cloudflare Origin Certificate
+(`*.dev.sarl`). In Cloudflare, `callsign.dev.sarl` is a proxied DNS record
+pointing to the droplet.

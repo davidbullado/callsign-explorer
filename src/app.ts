@@ -56,6 +56,8 @@ app.set("views", path.join(ROOT, "views"));
 app.set("view engine", "pug");
 app.use((req, res, next) => {
     res.set("X-Content-Type-Options", "nosniff");
+    res.set("Referrer-Policy", "strict-origin-when-cross-origin");
+    res.set("X-Frame-Options", "SAMEORIGIN");
     next();
 });
 app.use("/vendor/leaflet", express.static(path.join(ROOT, "node_modules", "leaflet", "dist"), { maxAge: "7d" }));
@@ -176,7 +178,14 @@ async function main() {
             }
         }
     }, 3600 * 1000).unref();
-    app.listen(PORT, () => console.log(`Callsign Explorer on http://localhost:${PORT}`));
+    // HOST=127.0.0.1 behind nginx; every interface by default
+    const host = process.env.HOST;
+    const ready = () => console.log(`Callsign Explorer on http://${host || "localhost"}:${PORT}`);
+    if (host) {
+        app.listen(PORT, host, ready);
+    } else {
+        app.listen(PORT, ready);
+    }
 }
 
 main().catch((e) => {
