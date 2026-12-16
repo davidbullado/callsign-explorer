@@ -57,3 +57,47 @@ export function shortName(holder: string): string {
     }
     return holder.replace(/\s*\((?:[^()]|\([^()]*\))*\)/g, "").replace(/\s+/g, " ").trim() || holder;
 }
+
+/** common names, for the map, when the short ITU name is long or unusual */
+const COMMON: { [shortName: string]: string } = {
+    "United States of America": "United States",
+    "Russian Federation": "Russia",
+    "Korea": "South Korea",
+    "Democratic People's Republic of Korea": "North Korea",
+    "Republic of Naoero": "Nauru",
+    "Republic of Türkiye": "Türkiye",
+    "Argentine Republic": "Argentina",
+    "Togolese Republic": "Togo",
+    "Gabonese Republic": "Gabon",
+    "Kyrgyz Republic": "Kyrgyzstan",
+    "Slovak Republic": "Slovakia",
+    "Lao People's Democratic Republic": "Laos",
+    "Syrian Arab Republic": "Syria",
+    "Viet Nam": "Vietnam",
+    "Vatican City State": "Vatican",
+    "State of Palestine": "Palestine",
+    "China - Hong Kong": "Hong Kong",
+    "China - Macao": "Macao",
+    "Netherlands - Aruba": "Aruba",
+    "Netherlands - Curaçao": "Curaçao",
+    "Netherlands - Sint Maarten": "Sint Maarten",
+    "Netherlands - Bonaire, Sint Eustatius and Saba": "Caribbean Netherlands",
+    "New Zealand - Cook Islands": "Cook Islands",
+    "New Zealand - Niue": "Niue",
+    "Democratic Republic of the Congo": "DR Congo",
+    "Saint Vincent and the Grenadines": "St Vincent & Grenadines",
+    "Saint Kitts and Nevis": "St Kitts & Nevis",
+    "Antigua and Barbuda": "Antigua & Barbuda",
+    "Trinidad and Tobago": "Trinidad & Tobago",
+    "Sao Tome and Principe": "São Tomé & Príncipe",
+    "Bosnia and Herzegovina": "Bosnia & Herzegovina",
+    "World Meteorological Organization": "WMO",
+    "International Civil Aviation Organization": "ICAO",
+    "Brunei Darussalam": "Brunei",
+};
+
+/** the name shown on the map: "Russia" for "Russian Federation" */
+export function displayName(holder: string): string {
+    const short = shortName(holder);
+    return COMMON[short] || short;
+}

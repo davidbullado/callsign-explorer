@@ -12,6 +12,7 @@
     "build": "tsc -p tsconfig.json && tsc -p tsconfig.client.json",
     "start": "node dist/app.js",
     "fetch-data": "node dist/data/sources.js",
+    "poster": "mkdir -p poster && node dist/poster.js itu > poster/callsign-explorer-poster.svg && rsvg-convert -f pdf -o poster/callsign-explorer-poster.pdf poster/callsign-explorer-poster.svg && rsvg-convert -z 3 -o poster/callsign-explorer-poster-8k.png poster/callsign-explorer-poster.svg && mkdir -p public/poster && cp poster/callsign-explorer-poster.pdf public/poster/ && rsvg-convert -w 3000 -o public/poster/callsign-explorer-poster.png poster/callsign-explorer-poster.svg",
     "test": "mocha --require ts-node/register \"test/**/*.test.ts\""
   },
   "dependencies": {
