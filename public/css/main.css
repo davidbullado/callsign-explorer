@@ -89,3 +89,10 @@ button.export {
   background: var(--bg); color: var(--fg); font: inherit; cursor: pointer;
 }
 button.export:hover { border-color: var(--accent); color: var(--accent); }
+.morse { display: flex; align-items: center; gap: 10px; margin: 2px 0 8px; flex-wrap: wrap; }
+.morse .code { font-size: 18px; letter-spacing: .08em; color: var(--muted); }
+button.listen {
+  padding: 3px 10px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--bg); color: var(--fg); font: inherit; font-size: 13px; cursor: pointer;
+}
+button.listen:hover, button.listen.playing { border-color: var(--accent); color: var(--accent); }

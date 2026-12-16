@@ -30,15 +30,33 @@ interface ICellLook {
     uniform: boolean;
     name: string;
     flag: string | null;
+    /** diagonal stripes of this color over the cell */
+    hatch?: string;
 }
 
 function look(db: CallsignDB, prefix: string, mode: Mode): ICellLook {
     if (mode === "itu") {
         const o = db.owner(prefix);
+        if (o === NONE) {
+            // not in the ITU table, but used by a DXCC entity (U0 by Russia,
+            // 3D2 by Fiji, 1A by the Order of Malta): hatched in its color
+            const e = db.dxcc(prefix);
+            if (e) {
+                const h = db.entityHolder(e.entity);
+                return {
+                    flag: db.entityFlag(e.entity),
+                    color: EMPTY,
+                    hatch: h >= 0 ? indexColor(h) : "#8a8f98",
+                    uniform: !db.hasDeeper(prefix),
+                    name: `used by ${db.entities[e.entity].name}`,
+                };
+            }
+        }
         return {
             flag: db.holderFlag(o),
             color: o >= 0 ? indexColor(o) : o === NONE ? EMPTY : "#bbb",
-            uniform: o !== MIXED,
+            // an empty block may hold prefixes used without the ITU (1A)
+            uniform: o !== MIXED && !(o === NONE && db.hasDeeper(prefix)),
             // the table lists letters in third position: 3D2 is not in it,
             // while 0, 1 and Q are not allocated at all
             name: o >= 0 ? shortName(db.holders[o])
@@ -123,6 +141,16 @@ export function wrapLines(text: string, maxChars: number, maxLines: number): str
     return lines;
 }
 
+/**
+ * Gray with diagonal stripes of the color: they repeat every 16 px, which
+ * divides the 256 px tile, so they join across tiles.
+ */
+function hatchPattern(id: string, color: string): string {
+    return `<pattern id="${id}" width="16" height="16" patternUnits="userSpaceOnUse">`
+        + `<rect width="16" height="16" fill="${EMPTY}"/>`
+        + `<path d="M-2,2 L2,-2 M0,16 L16,0 M14,18 L18,14" stroke="${color}" stroke-width="5"/></pattern>`;
+}
+
 function flagSymbol(code: string): string {
     return `<symbol id="flag-${code}" viewBox="0 0 640 480" preserveAspectRatio="none">`
         + `<rect width="640" height="480" fill="#fff"/>`
@@ -201,6 +229,13 @@ export function renderTile(db: CallsignDB, z: number, tx: number, ty: number, mo
     const rects: string[] = [];
     const labels: string[] = [];
     const usedFlags = new Set<string>();
+    const hatches = new Map<string, string>();
+    const hatchId = (color: string) => {
+        if (!hatches.has(color)) {
+            hatches.set(color, `h${hatches.size}`);
+        }
+        return hatches.get(color)!;
+    };
 
     const draw = (prefix: string) => {
         const r = cellRect(prefix);
@@ -225,7 +260,7 @@ export function renderTile(db: CallsignDB, z: number, tx: number, ty: number, mo
             const left = x + gap + e.left, top = y + gap + e.top;
             const w = size - 2 * gap - e.left - e.right, h = size - 2 * gap - e.top - e.bottom;
             if (w > 0 && h > 0) {
-                rects.push(`<rect x="${left.toFixed(2)}" y="${top.toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}"${rx ? ` rx="${Math.min(rx, w / 2, h / 2).toFixed(2)}"` : ""} fill="${l.color}"/>`);
+                rects.push(`<rect x="${left.toFixed(2)}" y="${top.toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}"${rx ? ` rx="${Math.min(rx, w / 2, h / 2).toFixed(2)}"` : ""} fill="${l.hatch ? `url(#${hatchId(l.hatch)})` : l.color}"/>`);
             }
         }
         // label the cells big enough, unless their children are labelled
@@ -238,7 +273,7 @@ export function renderTile(db: CallsignDB, z: number, tx: number, ty: number, mo
     }
     return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" shape-rendering="geometricPrecision">
-<defs>${[...usedFlags].map(flagSymbol).join("")}</defs>
+<defs>${[...usedFlags].map(flagSymbol).join("")}${[...hatches].map(([c, id]) => hatchPattern(id, c)).join("")}</defs>
 <style>text{font-family:"Roboto Mono",Menlo,Consolas,monospace;text-anchor:middle;fill:#1d2733;paint-order:stroke;stroke:rgba(255,255,255,.75);stroke-width:2px}.n{stroke-width:1px;stroke:rgba(255,255,255,.6)}.s{text-anchor:start}</style>
 ${rects.join("")}
 ${labels.join("")}

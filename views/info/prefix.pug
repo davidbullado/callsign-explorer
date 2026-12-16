@@ -1,6 +1,7 @@
 include mixins
 
 h2.code= prefix
++listen(prefix)
 p.muted
   if prefix.length === 1
     | All callsigns starting with #[b.code= prefix].
@@ -27,6 +28,12 @@ else if groups.length
         th
           +holderLink(g.holder)
         td.code= g.series.map((s) => s.from === s.to ? s.from : s.from + "–" + s.to).join(", ")
+else if itu.holder === NONE && entry
+  p.
+    No ITU series covers this prefix, but it is used: cty.dat counts it for
+    #[+entityLink(entry.entity)]. Such prefixes come from a block held by a
+    country (U0 for Russia), or from an entity with no series of its own
+    (1A, the Order of Malta).
 else if itu.holder === NONE
   p No ITU series is allocated here.
 else if itu.holder === MIXED

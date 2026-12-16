@@ -1,6 +1,6 @@
 import type * as Leaflet from "leaflet";
 declare const L: typeof Leaflet;
-import { exportImage, IView } from "./exportImage.js";
+import type { IView } from "./exportImage.js";
 
 const ALPHABET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const GRID = 6;
@@ -246,8 +246,40 @@ map.on("click", (ev: Leaflet.LeafletMouseEvent) => {
     select(prefix, undefined, false);
 });
 
+// the Morse code of a callsign or prefix, played in the browser
+let morseTimer = 0;
+
+function morseDone() {
+    window.clearTimeout(morseTimer);
+    document.querySelectorAll<HTMLButtonElement>("button.listen.playing").forEach((b) => {
+        b.classList.remove("playing");
+        b.textContent = "▶ Listen";
+    });
+}
+
+async function listen(button: HTMLButtonElement) {
+    const { playMorse, stopMorse } = await import(`./morse.js?v=${encodeURIComponent(version)}`);
+    const wasPlaying = button.classList.contains("playing");
+    stopMorse();
+    morseDone();
+    if (wasPlaying) {
+        return;
+    }
+    const seconds: number = playMorse(button.dataset.morse || "");
+    if (seconds > 0) {
+        button.classList.add("playing");
+        button.textContent = "■ Stop";
+        morseTimer = window.setTimeout(morseDone, seconds * 1000 + 100);
+    }
+}
+
 // links inside the panel
 panel.addEventListener("click", async (ev) => {
+    const button = (ev.target as HTMLElement).closest("button.listen") as HTMLButtonElement | null;
+    if (button) {
+        listen(button);
+        return;
+    }
     const a = (ev.target as HTMLElement).closest("a") as HTMLAnchorElement | null;
     if (!a) {
         return;
@@ -302,7 +334,8 @@ function runExport(title: string, subtitle: string, prefixes: string[], view?: I
     exporting = true;
     const buttons = document.querySelectorAll<HTMLElement>("#exportAll, .camera-control a");
     buttons.forEach((b) => { b.setAttribute("aria-disabled", "true"); b.classList.add("busy"); });
-    exportImage({
+    // loaded with the version of the page: Cloudflare keeps scripts for hours
+    import(`./exportImage.js?v=${encodeURIComponent(version)}`).then(({ exportImage }) => exportImage({
         title, subtitle, view,
         coloring: COLORINGS[mode] || mode,
         mode,
@@ -314,6 +347,10 @@ function runExport(title: string, subtitle: string, prefixes: string[], view?: I
         if (error) {
             window.alert(error);
         }
+    })).catch(() => {
+        exporting = false;
+        buttons.forEach((b) => { b.removeAttribute("aria-disabled"); b.classList.remove("busy"); });
+        window.alert("The image could not be prepared. Please try again.");
     });
 }
 

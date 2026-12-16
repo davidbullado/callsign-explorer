@@ -20,6 +20,11 @@ mixin entityLink(i)
   if !en.dxcc
     |  #[span.muted (WAE only)]
 
+mixin listen(text)
+  p.morse
+    button.listen(type="button" data-morse=text aria-label="Listen to " + text + " in Morse code") ▶ Listen
+    span.code= toMorse(text)
+
 mixin prefixLink(p)
   a.code(href="#" data-prefix=p)= p
 

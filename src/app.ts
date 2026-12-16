@@ -7,6 +7,7 @@ import { parseCty } from "./data/cty";
 import { SOURCES, SourceName, dataDate, dataFile, refreshData } from "./data/sources";
 import { isPrefix } from "./data/alphabet";
 import { CallsignDB, NONE, MIXED } from "./model";
+import { toMorse } from "./morse";
 import { CONTINENT_COLORS, CONTINENT_NAMES, MODES, Mode, indexColor, renderTile } from "./tiles";
 
 const ROOT = path.join(__dirname, "..");
@@ -16,7 +17,10 @@ const DAY = 24 * 3600 * 1000;
 let db: CallsignDB;
 let version = "";
 const tileCache = new Map<string, string>();
-const TILE_CACHE_MAX = 5000;
+// tiles with flags weigh up to ~200 KB: the cache is bounded in bytes, well
+// below the app's heap (--max-old-space-size=256 on the droplet)
+const TILE_CACHE_BYTES = 48 * 1024 * 1024;
+let tileCacheBytes = 0;
 
 function load(): void {
     const series = parseItuTable(fs.readFileSync(dataFile("itu"), "utf8"));
@@ -28,6 +32,8 @@ function load(): void {
     }
     // the drawing code, and the page's script and style (loaded with ?v=version)
     for (const file of [path.join(__dirname, "tiles.js"), path.join(ROOT, "public", "js", "app.js"),
+                        path.join(ROOT, "public", "js", "exportImage.js"),
+                        path.join(ROOT, "public", "js", "morse.js"),
                         path.join(ROOT, "public", "css", "main.css")]) {
         if (fs.existsSync(file)) {
             hash.update(fs.readFileSync(file));
@@ -35,6 +41,7 @@ function load(): void {
     }
     version = hash.digest("hex").slice(0, 12);
     tileCache.clear();
+    tileCacheBytes = 0;
     console.log(`data: ${series.length} ITU series, ${db.holders.length} holders, ${cty.entities.length} DXCC entities`);
 }
 
@@ -78,6 +85,7 @@ app.locals.continentNames = CONTINENT_NAMES;
 app.locals.continentColors = CONTINENT_COLORS;
 app.locals.localTime = localTime;
 app.locals.utcLabel = utcLabel;
+app.locals.toMorse = toMorse;
 
 function sources() {
     return (Object.keys(SOURCES) as SourceName[]).map((name) => ({
@@ -104,10 +112,14 @@ app.get("/tiles/:mode/:z/:x/:y.svg", (req, res) => {
     let svg = tileCache.get(key);
     if (!svg) {
         svg = renderTile(db, z, x, y, mode);
-        if (tileCache.size >= TILE_CACHE_MAX) {
-            tileCache.delete(tileCache.keys().next().value!);
+        // oldest first (a Map keeps the order of insertion)
+        while (tileCache.size && tileCacheBytes + svg.length > TILE_CACHE_BYTES) {
+            const oldest = tileCache.keys().next().value!;
+            tileCacheBytes -= tileCache.get(oldest)!.length;
+            tileCache.delete(oldest);
         }
         tileCache.set(key, svg);
+        tileCacheBytes += svg.length;
     }
     res.set("Cache-Control", req.query.v === version ? "public, max-age=31536000, immutable" : "public, max-age=300");
     res.type("image/svg+xml").send(svg);

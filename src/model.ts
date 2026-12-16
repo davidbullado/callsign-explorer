@@ -153,12 +153,16 @@ export class CallsignDB {
         return h >= 0 ? holderFlag(shortName(this.holders[h])) : null;
     }
 
+    /** the ITU holder of the entity's primary prefix, or NONE */
+    entityHolder(i: number): number {
+        const p = this.entities[i].primary.replace(/\/.*$/, "");
+        const h = /^[0-9A-Z]{1,}$/.test(p) ? this.owner((p + "AA").slice(0, 3)) : NONE;
+        return h >= 0 ? h : NONE;
+    }
+
     /** ISO code of the entity's flag (its own, or its holder's), or null */
     entityFlag(i: number): string | null {
-        const e = this.entities[i];
-        const p = e.primary.replace(/\/.*$/, "");
-        const h = /^[0-9A-Z]{1,}$/.test(p) ? this.owner((p + "AA").slice(0, 3)) : NONE;
-        return entityFlag(e.name, this.holderFlag(h));
+        return entityFlag(this.entities[i].name, this.holderFlag(this.entityHolder(i)));
     }
 
     /** holder of a prefix: an index in holders, NONE or MIXED */
