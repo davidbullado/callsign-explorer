@@ -74,3 +74,15 @@ switches to it), a watchdog, and an nginx site for `callsign.dev.sarl` that
 only answers Cloudflare, with the Cloudflare Origin Certificate
 (`*.dev.sarl`). In Cloudflare, `callsign.dev.sarl` is a proxied DNS record
 pointing to the droplet.
+
+## License
+
+Copyright (C) 2026 David Bullado
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU Affero General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option) any
+later version. See [LICENSE](LICENSE).
+
+The license covers this code, not the data: the ITU table and cty.dat are
+downloaded from their authors and keep their own terms.

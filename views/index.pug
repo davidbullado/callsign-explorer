@@ -47,6 +47,9 @@ html(lang="en")
               li
                 a(href=s.url target="_blank" rel="noopener")= s.title
                 |  — #{s.date}
+          p.muted
+            a(href="https://github.com/davidbullado/callsign-explorer" target="_blank" rel="noopener") Source code
+            |  — free software, AGPL v3
     #tileversion(hidden)= version
     script(src="/vendor/leaflet/leaflet.js")
     script(type="module" src="/js/app.js?v=" + version)

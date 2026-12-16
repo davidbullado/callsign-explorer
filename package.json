@@ -2,6 +2,7 @@
   "name": "callsign-explorer",
   "version": "0.0.1",
   "private": true,
+  "license": "AGPL-3.0-or-later",
   "description": "Callsign Explorer: a zoomable map of amateur radio callsign prefixes",
   "author": {
     "name": "david"
