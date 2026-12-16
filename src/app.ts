@@ -8,7 +8,7 @@ import { SOURCES, SourceName, dataDate, dataFile, refreshData } from "./data/sou
 import { isPrefix } from "./data/alphabet";
 import { CallsignDB, NONE, MIXED } from "./model";
 import { toMorse } from "./morse";
-import { CONTINENT_COLORS, CONTINENT_NAMES, MODES, Mode, indexColor, renderTile } from "./tiles";
+import { CONTINENT_COLORS, CONTINENT_NAMES, MODES, Mode, cellAt, indexColor, renderTile } from "./tiles";
 
 const ROOT = path.join(__dirname, "..");
 const PORT = Number(process.env.PORT) || 3001;
@@ -123,6 +123,17 @@ app.get("/tiles/:mode/:z/:x/:y.svg", (req, res) => {
     }
     res.set("Cache-Control", req.query.v === version ? "public, max-age=31536000, immutable" : "public, max-age=300");
     res.type("image/svg+xml").send(svg);
+});
+
+// the prefix drawn where the map was clicked
+app.get("/at", (req, res) => {
+    const x = Number(req.query.x), y = Number(req.query.y), z = Number(req.query.z);
+    const mode = String(req.query.mode) as Mode;
+    if (!MODES.includes(mode) || !(x >= 0 && x < 1) || !(y >= 0 && y < 1) || !(z >= 0 && z <= 12)) {
+        res.status(400).json({ error: "bad point" });
+        return;
+    }
+    res.json({ prefix: cellAt(db, x, y, z, mode) });
 });
 
 app.get("/search", (req, res) => {

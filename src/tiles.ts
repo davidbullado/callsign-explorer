@@ -169,7 +169,7 @@ function label(prefix: string, l: ICellLook, x: number, y: number, size: number,
     let nfs = Math.max(7, Math.min(18, size / 9));
     if (size < MIN_NAME && flag) {
         // too small for the name: the flag under the prefix
-        nfs = size * 0.22;
+        nfs = size * 0.24;
         lines = [""];
     } else if (size >= MIN_NAME && (l.name || flag)) {
         const maxLines = size >= 110 ? 3 : 2;
@@ -191,7 +191,12 @@ function label(prefix: string, l: ICellLook, x: number, y: number, size: number,
             lines = flag ? [""] : [];
         }
     }
-    const fs = lines.length ? Math.min(48, size * 0.22) : Math.min(64, size * 0.3);
+    // small squares: the prefix as large as the square allows (its width
+    // too: four characters must fit); large ones leave room for the name
+    const small = size < MIN_NAME;
+    const fs = Math.min(
+        lines.length ? (small ? size * 0.38 : Math.min(48, size * 0.22)) : Math.min(64, size * (small ? 0.46 : 0.3)),
+        width / (prefix.length * CHAR_WIDTH));
     const lineH = nfs * 1.2;
     const blockH = fs * 0.8 + (lines.length ? fs * 0.35 + lines.length * lineH : 0);
     let base = y + (size - blockH) / 2 + fs * 0.8;
@@ -223,6 +228,33 @@ const MIN_NAME = 56;
 /** smallest cell labelled */
 const MIN_LABEL = 26;
 
+/** a block held by one holder splits when its squares reach this size */
+const MIN_SPLIT = 2 * MIN_NAME;
+
+/**
+ * Whether a cell of this size is drawn as its 36 squares. A block held by
+ * one holder stays one card, with its name, until its squares are large
+ * (MIN_SPLIT); a shared block splits as soon as its squares can be seen.
+ */
+function splits(prefix: string, l: ICellLook, size: number): boolean {
+    return prefix.length < MAX_LEVEL && size / 6 >= MIN_CELL && (!l.uniform || size / 6 >= MIN_SPLIT);
+}
+
+/** the prefix drawn at the point (x, y) of the map (0 to 1) at zoom z */
+export function cellAt(db: CallsignDB, x: number, y: number, z: number, mode: Mode): string {
+    const world = 256 * Math.pow(2, z);
+    let prefix = "";
+    let size = world;
+    do {
+        size /= 6;
+        const col = Math.min(5, Math.floor(x * 6)), row = Math.min(5, Math.floor(y * 6));
+        prefix += ALPHABET[row * 6 + col];
+        x = x * 6 - col;
+        y = y * 6 - row;
+    } while (splits(prefix, look(db, prefix, mode), size) && size / 6 >= MIN_LABEL);
+    return prefix;
+}
+
 export function renderTile(db: CallsignDB, z: number, tx: number, ty: number, mode: Mode): string {
     const world = 256 * Math.pow(2, z);
     const ox = tx * 256, oy = ty * 256;
@@ -246,7 +278,7 @@ export function renderTile(db: CallsignDB, z: number, tx: number, ty: number, mo
         const l = look(db, prefix, mode);
         // a block held by one holder stays one card, with its name, until its
         // squares are big enough to show the name too
-        const split = prefix.length < MAX_LEVEL && size / 6 >= MIN_CELL && (!l.uniform || size / 6 >= MIN_NAME);
+        const split = splits(prefix, l, size);
         if (split) {
             for (const c of ALPHABET) {
                 draw(prefix + c);

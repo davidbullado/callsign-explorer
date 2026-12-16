@@ -5,7 +5,6 @@ import type { IView } from "./exportImage.js";
 const ALPHABET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const GRID = 6;
 const MAX_LEVEL = 4;
-const MIN_LABEL = 26;
 const MODE_KEY = "callsign-explorer.mode";
 
 interface ISearchResult {
@@ -77,6 +76,7 @@ const map = L.map("mapid", {
     crs: L.CRS.Simple,
     minZoom: 0,
     maxZoom: 11,
+    // whole levels: each one is a clean view, the squares at their own size
     zoomSnap: 1,
     maxBounds: [[64, -64], [-320, 320]],
     attributionControl: true,
@@ -124,7 +124,7 @@ async function showInfo(url: string) {
 /** room around a zoomed cell; on phones the panel covers the bottom of the map */
 function fitOptions(pad: number, maxZoom: number): Leaflet.FitBoundsOptions {
     const sheet = window.innerWidth <= 760 ? map.getSize().y * 0.55 : 0;
-    return { paddingTopLeft: [pad, pad], paddingBottomRight: [pad, pad + sheet], maxZoom, duration: 0.8 } as Leaflet.FitBoundsOptions;
+    return { paddingTopLeft: [pad, pad], paddingBottomRight: [pad, pad + sheet], maxZoom, duration: 1.2 } as Leaflet.FitBoundsOptions;
 }
 
 function select(prefix: string, infoUrl?: string, zoom: boolean = true) {
@@ -229,17 +229,19 @@ $("search").addEventListener("submit", (ev) => {
 
 $("close").addEventListener("click", () => panel.classList.remove("open"));
 
-map.on("click", (ev: Leaflet.LeafletMouseEvent) => {
+map.on("click", async (ev: Leaflet.LeafletMouseEvent) => {
     const x = ev.latlng.lng / 256, y = -ev.latlng.lat / 256;
     if (x < 0 || y < 0 || x >= 1 || y >= 1) {
         return;
     }
-    const world = 256 * Math.pow(2, map.getZoom());
-    let level = 1;
-    while (level < MAX_LEVEL && world / Math.pow(GRID, level + 1) >= MIN_LABEL) {
-        level++;
-    }
-    const prefix = prefixAt(x, y, level);
+    // the square drawn there: the tiles of the nearest zoom decide (a block
+    // held by one country stays one card longer than a shared one)
+    let prefix = "";
+    try {
+        const res = await fetch(`/at?x=${x}&y=${y}&z=${Math.round(map.getZoom())}&mode=${mode}`);
+        prefix = (await res.json()).prefix || "";
+    } catch { /* offline: the point's prefix at the first level */ }
+    prefix = prefix || prefixAt(x, y, 1);
     resultsBox.innerHTML = "";
     clearHighlight();
     setQuery(prefix);
@@ -308,8 +310,53 @@ panel.addEventListener("click", async (ev) => {
     }
 });
 
+// ---------------------------------------------------------------------------
+// Welcome card: on the first visit, and with the ? button
+// ---------------------------------------------------------------------------
+
+const WELCOME_KEY = "callsign-explorer.welcomed";
+const welcome = $("welcome");
+
+function openWelcome() {
+    welcome.hidden = false;
+    (welcome.querySelector(".welcome-start") as HTMLElement).focus();
+}
+
+function closeWelcome() {
+    welcome.hidden = true;
+    try {
+        window.localStorage.setItem(WELCOME_KEY, "1");
+    } catch { /* private window: shown again next time */ }
+}
+
+welcome.addEventListener("click", (ev) => {
+    const target = ev.target as HTMLElement;
+    const example = target.closest<HTMLElement>("[data-example]");
+    if (example) {
+        closeWelcome();
+        search(example.dataset.example || "");
+    } else if (target.closest("[data-welcome=close]") || target === welcome) {
+        closeWelcome();
+    }
+});
+document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && !welcome.hidden) {
+        closeWelcome();
+    }
+});
+$("help").addEventListener("click", openWelcome);
+
 if (input.value) {
     search(input.value);
+} else {
+    // a shared link goes straight to its search; a first visit gets the card
+    let seen = false;
+    try {
+        seen = window.localStorage.getItem(WELCOME_KEY) === "1";
+    } catch { /* no storage: show it */ }
+    if (!seen) {
+        openWelcome();
+    }
 }
 
 // ---------------------------------------------------------------------------

@@ -13,6 +13,7 @@ html(lang="en")
       form#search(role="search")
         input#q(type="search" name="q" value=q placeholder="F4ABC, 3D2, VK9X, France, Hawaii, CQ14…" autocomplete="off" spellcheck="false" aria-label="Search a callsign, prefix, country or DXCC entity")
         button(type="submit") Search
+      button#help(type="button" aria-label="How to use the map" title="How to use the map") ?
       label.mode
         | Color
         select#mode
@@ -50,6 +51,158 @@ html(lang="en")
           p.muted
             a(href="https://github.com/davidbullado/callsign-explorer" target="_blank" rel="noopener") Source code
             |  — free software, AGPL v3
+    #welcome(role="dialog" aria-modal="true" aria-labelledby="welcome-title" hidden)
+      .welcome-panel
+        button.welcome-close(type="button" data-welcome="close" aria-label="Close") ×
+        h2#welcome-title Every callsign prefix on one map
+        p.welcome-lead.
+          The first characters of a callsign tell which country issued it.
+          This map shows them all: who holds each prefix, and the DXCC entity
+          it counts for.
+        svg.welcome-grid(viewBox="0 0 330 110" aria-hidden="true")
+          rect(x="0" y="8" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="14" y="8" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="28" y="8" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="42" y="8" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="56" y="8" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="70" y="8" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="0" y="22" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="14" y="22" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="28" y="22" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="42" y="22" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="56" y="22" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="70" y="22" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="0" y="36" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="14" y="36" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="28" y="36" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="42" y="36" width="12" height="12" rx="2" fill="#e8a33d")
+          rect(x="56" y="36" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="70" y="36" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="0" y="50" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="14" y="50" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="28" y="50" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="42" y="50" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="56" y="50" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="70" y="50" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="0" y="64" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="14" y="64" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="28" y="64" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="42" y="64" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="56" y="64" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="70" y="64" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="0" y="78" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="14" y="78" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="28" y="78" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="42" y="78" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="56" y="78" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="70" y="78" width="12" height="12" rx="2" fill="#cfd6de")
+          text(x="42" y="105") 1st character: F
+          path(d="M92 50 h24 m-6 -5 l6 5 l-6 5" stroke="#8b98a5" stroke-width="2" fill="none")
+          rect(x="122" y="8" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="136" y="8" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="150" y="8" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="164" y="8" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="178" y="8" width="12" height="12" rx="2" fill="#e8a33d")
+          rect(x="192" y="8" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="122" y="22" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="136" y="22" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="150" y="22" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="164" y="22" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="178" y="22" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="192" y="22" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="122" y="36" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="136" y="36" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="150" y="36" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="164" y="36" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="178" y="36" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="192" y="36" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="122" y="50" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="136" y="50" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="150" y="50" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="164" y="50" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="178" y="50" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="192" y="50" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="122" y="64" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="136" y="64" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="150" y="64" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="164" y="64" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="178" y="64" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="192" y="64" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="122" y="78" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="136" y="78" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="150" y="78" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="164" y="78" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="178" y="78" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="192" y="78" width="12" height="12" rx="2" fill="#cfd6de")
+          text(x="164" y="105") inside F: F4
+          path(d="M214 50 h24 m-6 -5 l6 5 l-6 5" stroke="#8b98a5" stroke-width="2" fill="none")
+          rect(x="244" y="8" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="258" y="8" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="272" y="8" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="286" y="8" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="300" y="8" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="314" y="8" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="244" y="22" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="258" y="22" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="272" y="22" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="286" y="22" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="300" y="22" width="12" height="12" rx="2" fill="#e8a33d")
+          rect(x="314" y="22" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="244" y="36" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="258" y="36" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="272" y="36" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="286" y="36" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="300" y="36" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="314" y="36" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="244" y="50" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="258" y="50" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="272" y="50" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="286" y="50" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="300" y="50" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="314" y="50" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="244" y="64" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="258" y="64" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="272" y="64" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="286" y="64" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="300" y="64" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="314" y="64" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="244" y="78" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="258" y="78" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="272" y="78" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="286" y="78" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="300" y="78" width="12" height="12" rx="2" fill="#cfd6de")
+          rect(x="314" y="78" width="12" height="12" rx="2" fill="#cfd6de")
+          text(x="286" y="105") inside F4: F4A
+        ul.welcome-tips
+          li
+            span.tip-icon(aria-hidden="true") ⊕
+            span
+              b Zoom in
+              |  (scroll, pinch, or the + button): each square splits into 6 × 6
+              |  squares for the next character, 0–9 then A–Z, down to prefixes like VK9X.
+          li
+            span.tip-icon(aria-hidden="true") ☝
+            span
+              b Click a square
+              |  for its ITU series and holder, its DXCC entity, zones and local time,
+              |  and listen to it in Morse code.
+          li
+            span.tip-icon(aria-hidden="true") ⌕
+            span
+              b Search
+              |  a callsign, a prefix, a country, a DXCC entity or a CQ zone.
+          li
+            span.tip-icon(aria-hidden="true") ◑
+            span
+              b Color
+              |  by ITU holder, DXCC entity or continent (top right). Grey: not allocated;
+              |  hatched: used without an ITU series.
+        .welcome-examples
+          span Try:
+          each ex in ["F4ABC", "France", "3D2", "Hawaii", "CQ14"]
+            button(type="button" data-example=ex)= ex
+        .welcome-actions
+          button.welcome-start(type="button" data-welcome="close") Explore the map
     #tileversion(hidden)= version
     script(src="/vendor/leaflet/leaflet.js")
     script(type="module" src="/js/app.js?v=" + version)
