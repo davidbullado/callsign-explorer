@@ -1,0 +1,30 @@
+include mixins
+
+h2
+  +swatch(indexColor(h))
+  = shortName(db.holders[h])
+p.muted= db.holders[h]
+
+table.facts
+  tr
+    th ITU series
+    td #{db.seriesCount(h)} of three characters
+  tr
+    th Prefixes on the map
+    td
+      each c, i in cells
+        if i
+          | ,
+          |
+        +prefixLink(c)
+
+h3 Series (Appendix 42)
+p.code= db.holderSeries[h].map((s) => s.from + "–" + s.to).join(", ")
+
+if entities.length
+  h3 DXCC entities (#{entities.length})
+  ul
+    each i in entities
+      li
+        +entityLink(i)
+        |  #[span.code= db.entities[i].primary]

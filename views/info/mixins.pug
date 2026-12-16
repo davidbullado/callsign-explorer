@@ -1,0 +1,43 @@
+mixin swatch(color)
+  span.swatch(style="background:" + color)
+
+mixin holderLink(h)
+  a(href="#" data-info="/info/holder/" + h data-search=shortName(db.holders[h]))
+    +swatch(indexColor(h))
+    = shortName(db.holders[h])
+
+mixin entityLink(i)
+  - const en = db.entities[i]
+  a(href="#" data-info="/info/entity/" + i data-search=en.name)
+    +swatch(indexColor(i))
+    = en.name
+  if !en.dxcc
+    |  #[span.muted (WAE only)]
+
+mixin prefixLink(p)
+  a.code(href="#" data-prefix=p)= p
+
+mixin entry(e)
+  - const en = db.entities[e.entity]
+  table.facts
+    tr
+      th DXCC entity
+      td
+        +entityLink(e.entity)
+    tr
+      th Prefix in cty.dat
+      td.code= e.prefix
+    tr
+      th CQ zone / ITU zone
+      td #{e.cq} / #{e.itu}
+    tr
+      th Continent
+      td
+        +swatch(continentColors[e.continent] || "#ccc")
+        = continentNames[e.continent] || e.continent
+    tr
+      th Local time
+      td #{localTime(en.utc)} (#{utcLabel(en.utc)})
+    tr
+      th Position
+      td #{en.lat.toFixed(2)}, #{en.lon.toFixed(2)}

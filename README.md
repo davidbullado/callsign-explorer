@@ -1,0 +1,61 @@
+# Callsign Explorer
+
+Every amateur radio callsign starts with a prefix that tells which country
+issued it. Callsign Explorer shows the whole prefix space on one zoomable map,
+in the spirit of [IPv4 Explorer](https://ipv4.dev.sarl).
+
+## Reading the map
+
+A callsign is written with 36 characters, `0–9` then `A–Z`. The map is a 6×6
+grid of the first character; each square is split into 6×6 squares for the
+second character, and so on down to four-character prefixes (`VK9X`, `VP2E`).
+
+Three colorings:
+
+- **ITU holder**: the country or organisation the ITU allocated the series to
+  (Appendix 42 of the Radio Regulations). The table lists series with a letter
+  in third position (`3DA–3DM` Eswatini, `3DN–3DZ` Fiji). A digit belongs to
+  the same holder when it holds the whole block around it (`F4` is French
+  because France holds `FAA–FZZ`); otherwise the square is "not in ITU table"
+  (`3D2`). Grey squares (`0`, `1`, `Q`) are not allocated.
+- **DXCC entity**: the entity a contact counts for (`KH6` Hawaii, `3D2` Fiji).
+- **Continent** of that entity.
+
+## Features
+
+- **Search** a callsign (`F4ABC`, `F/DL1ABC/P`), a prefix (`3D2`), an ITU
+  holder or DXCC entity by name (`France`, `Hawaii`), or a CQ zone (`CQ14`).
+- **Click a square** to see its ITU series and holder, its DXCC entity, CQ and
+  ITU zones, continent, local time, and the more specific prefixes inside it.
+- Holder and entity sheets list every series and prefix, and light them up.
+- The page address keeps the search (`/?q=KH6ABC`), so it can be shared.
+
+## Data
+
+Downloaded on first start into `data/`, then refreshed daily by the server:
+
+- [ITU, Table of allocation of international call sign series](https://www.itu.int/gladapp/Allocation/CallSigns)
+  (Appendix 42 to the Radio Regulations);
+- [cty.dat](https://www.country-files.com/cty/cty.dat) by Jim Reisert AD1C,
+  [country-files.com](https://www.country-files.com): DXCC entities, zones,
+  prefixes and individual callsigns.
+
+## Running it locally
+
+Node.js 22:
+
+```bash
+npm install
+npm run build
+npm start
+```
+
+Then open http://localhost:3001 (`PORT` changes the port). `npm test` runs the
+tests; `npm run fetch-data` downloads the data again.
+
+## How it works
+
+The server (Express, TypeScript) draws the map as SVG tiles shown with
+[Leaflet](https://leafletjs.com) (`CRS.Simple`): the whole space is one
+256-pixel tile at zoom 0. Tile URLs carry a version computed from the data and
+the code, so browsers can keep them. The info panels are pug fragments.

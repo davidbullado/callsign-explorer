@@ -1,0 +1,39 @@
+include mixins
+
+h2
+  +swatch(indexColor(e))
+  = entity.name
+p.muted
+  | DXCC primary prefix #[b.code= entity.primary]
+  if !entity.dxcc
+    | . Counts for the WAE award only, not for DXCC.
+
+table.facts
+  tr
+    th CQ zone / ITU zone
+    td #{entity.cq} / #{entity.itu}
+  tr
+    th Continent
+    td
+      +swatch(continentColors[entity.continent] || "#ccc")
+      = continentNames[entity.continent] || entity.continent
+  tr
+    th Local time
+    td #{localTime(entity.utc)} (#{utcLabel(entity.utc)})
+  tr
+    th Position
+    td #{entity.lat.toFixed(2)}, #{entity.lon.toFixed(2)}
+  tr
+    th Callsigns listed one by one
+    td= db.exactCount[e]
+
+h3 Prefixes (#{prefixes.length})
+p
+  each p, i in prefixes
+    if i
+      | ,
+      |
+    if p.length <= 4
+      +prefixLink(p)
+    else
+      span.code= p

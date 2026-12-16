@@ -1,0 +1,12 @@
+include mixins
+
+h2 CQ zone #{cq}
+if entities.length
+  p.muted DXCC entities whose main part lies in this zone (some prefixes of other entities may belong to it too).
+  ul
+    each x in entities
+      li
+        +entityLink(x.i)
+        |  #[span.code= x.e.primary]
+else
+  p No entity in this zone.

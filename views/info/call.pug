@@ -1,0 +1,22 @@
+include mixins
+
+h2.code= call
+if r.base !== call
+  p.muted Located by #[b.code= r.base].
+
+h3 ITU allocation
+if itu.holder >= 0
+  p
+    | Series #[+prefixLink(ituPrefix)]:
+    |
+    +holderLink(itu.holder)
+else
+  p Series #[+prefixLink(ituPrefix)]: not in the ITU table, which lists series with a letter in third position.
+
+h3 DXCC
+if r.entry
+  if r.exact
+    p This exact callsign is listed in cty.dat.
+  +entry(r.entry)
+else
+  p No DXCC entity found for this callsign.

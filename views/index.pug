@@ -1,0 +1,52 @@
+doctype html
+html(lang="en")
+  head
+    meta(charset="utf-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1")
+    title Callsign Explorer
+    meta(name="description" content="Every amateur radio callsign prefix on one zoomable map: the ITU series of each country and the DXCC entities.")
+    link(rel="stylesheet" href="/vendor/leaflet/leaflet.css")
+    link(rel="stylesheet" href="/css/main.css?v=" + version)
+  body
+    header#bar
+      a.brand(href="/") Callsign Explorer
+      form#search(role="search")
+        input#q(type="search" name="q" value=q placeholder="F4ABC, 3D2, VK9X, France, Hawaii, CQ14…" autocomplete="off" spellcheck="false" aria-label="Search a callsign, prefix, country or DXCC entity")
+        button(type="submit") Search
+      label.mode
+        | Color
+        select#mode
+          option(value="itu") ITU holder
+          option(value="dxcc") DXCC entity
+          option(value="continent") Continent
+    main
+      #mapid
+      aside#panel
+        button#close(type="button" aria-label="Close") ×
+        #results
+        #info
+          h2 Callsign Explorer
+          p.
+            Every amateur radio callsign starts with a prefix that tells which
+            country issued it. This map shows all of them: each square is a
+            character, split into 6×6 squares for the next one
+            (#[b 0–9] then #[b A–Z]).
+          p.
+            Zoom from the first character down to four-character prefixes, click
+            a square to see who holds it, or search a callsign, a prefix, a
+            country, a DXCC entity or a CQ zone (#[code CQ14]).
+          h3 Colors
+          ul
+            li #[b ITU holder]: the country (or organisation) the ITU allocated the series to.
+            li #[b DXCC entity]: the entity a contact counts for in the DXCC award, from cty.dat.
+            li #[b Continent]: the continent of that entity.
+          p.muted Grey: no series allocated (0, 1, Q codes…).
+          h3 Data
+          ul.sources
+            each s in sources
+              li
+                a(href=s.url target="_blank" rel="noopener")= s.title
+                |  — #{s.date}
+    #tileversion(hidden)= version
+    script(src="/vendor/leaflet/leaflet.js")
+    script(type="module" src="/js/app.js?v=" + version)

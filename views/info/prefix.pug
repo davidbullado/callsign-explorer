@@ -1,0 +1,49 @@
+include mixins
+
+h2.code= prefix
+p.muted
+  if prefix.length === 1
+    | All callsigns starting with #[b.code= prefix].
+  else
+    | All callsigns starting with #[b.code= prefix], inside #[+prefixLink(prefix.slice(0, -1))].
+
+h3 ITU allocation
+if itu.holder >= 0
+  p
+    +holderLink(itu.holder)
+    if db.holders[itu.holder] !== shortName(db.holders[itu.holder])
+      br
+      span.muted= db.holders[itu.holder]
+  if itu.extended
+    p.muted.
+      The ITU table lists series with a letter in third position; a digit here
+      belongs to the same holder, which holds all the series around it.
+if groups.length === 1 && itu.holder === groups[0].holder
+  p Series #[span.code= groups[0].series.map((s) => s.from === s.to ? s.from : s.from + "–" + s.to).join(", ")]
+else if groups.length
+  table.facts
+    each g in groups
+      tr
+        th
+          +holderLink(g.holder)
+        td.code= g.series.map((s) => s.from === s.to ? s.from : s.from + "–" + s.to).join(", ")
+else if itu.holder === NONE
+  p No ITU series is allocated here.
+else if itu.holder === MIXED
+  p Shared between several holders: zoom in.
+
+h3 DXCC
+if entry
+  +entry(entry)
+else
+  p No DXCC entity uses this prefix in cty.dat.
+
+if under.length
+  h3 More specific prefixes (#{under.length})
+  ul.prefixes
+    each u in under.slice(0, 60)
+      li
+        +prefixLink(u.prefix)
+        |  #{db.entities[u.entity].name}
+  if under.length > 60
+    p.muted … and #{under.length - 60} more.

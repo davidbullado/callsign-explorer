@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "ES2020",
+    "outDir": "public/js",
+    "rootDir": "client",
+    "strict": true,
+    "lib": ["ES2020", "DOM"],
+    "moduleResolution": "bundler",
+    "types": []
+  },
+  "include": ["client/**/*.ts"]
+}
