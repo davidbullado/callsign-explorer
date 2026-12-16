@@ -80,3 +80,5 @@ ul.choices a.current { font-weight: 700; }
     border: 0; background: none; font-size: 24px; color: var(--muted); cursor: pointer;
   }
 }
+.flag { width: 16px; height: 12px; margin-left: 6px; vertical-align: -1px; box-shadow: 0 0 0 1px rgba(0,0,0,.15); }
+h2 .flag { width: 24px; height: 18px; vertical-align: 0; }

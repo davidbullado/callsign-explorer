@@ -3,6 +3,7 @@ include mixins
 h2
   +swatch(indexColor(e))
   = entity.name
+  +flag(db.entityFlag(e))
 p.muted
   | DXCC primary prefix #[b.code= entity.primary]
   if !entity.dxcc

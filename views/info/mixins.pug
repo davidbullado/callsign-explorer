@@ -1,16 +1,22 @@
 mixin swatch(color)
   span.swatch(style="background:" + color)
 
+mixin flag(code)
+  if code
+    img.flag(src="/vendor/flags/" + code + ".svg" alt="" width="16" height="12")
+
 mixin holderLink(h)
   a(href="#" data-info="/info/holder/" + h data-search=shortName(db.holders[h]))
     +swatch(indexColor(h))
     = shortName(db.holders[h])
+  +flag(db.holderFlag(h))
 
 mixin entityLink(i)
   - const en = db.entities[i]
   a(href="#" data-info="/info/entity/" + i data-search=en.name)
     +swatch(indexColor(i))
     = en.name
+  +flag(db.entityFlag(i))
   if !en.dxcc
     |  #[span.muted (WAE only)]
 

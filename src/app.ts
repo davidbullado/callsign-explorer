@@ -61,6 +61,7 @@ app.use((req, res, next) => {
     next();
 });
 app.use("/vendor/leaflet", express.static(path.join(ROOT, "node_modules", "leaflet", "dist"), { maxAge: "7d" }));
+app.use("/vendor/flags", express.static(path.join(ROOT, "node_modules", "flag-icons", "flags", "4x3"), { maxAge: "7d" }));
 app.use(express.static(path.join(ROOT, "public"), { maxAge: "1h" }));
 
 app.locals.shortName = shortName;

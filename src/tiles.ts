@@ -4,6 +4,7 @@
  */
 import { ALPHABET, MAX_LEVEL, cellRect } from "./data/alphabet";
 import { shortName } from "./data/itu";
+import { flagDataUri } from "./data/flags";
 import { CallsignDB, MIXED, NONE } from "./model";
 
 export type Mode = "itu" | "dxcc" | "continent";
@@ -28,12 +29,14 @@ interface ICellLook {
     color: string;
     uniform: boolean;
     name: string;
+    flag: string | null;
 }
 
 function look(db: CallsignDB, prefix: string, mode: Mode): ICellLook {
     if (mode === "itu") {
         const o = db.owner(prefix);
         return {
+            flag: db.holderFlag(o),
             color: o >= 0 ? indexColor(o) : o === NONE ? EMPTY : "#bbb",
             uniform: o !== MIXED,
             // the table lists letters in third position: 3D2 is not in it,
@@ -45,12 +48,12 @@ function look(db: CallsignDB, prefix: string, mode: Mode): ICellLook {
     const e = db.dxcc(prefix);
     const uniform = !db.hasDeeper(prefix);
     if (!e) {
-        return { color: EMPTY, uniform, name: "" };
+        return { color: EMPTY, uniform, name: "", flag: null };
     }
     if (mode === "dxcc") {
-        return { color: indexColor(e.entity), uniform, name: db.entities[e.entity].name };
+        return { color: indexColor(e.entity), uniform, name: db.entities[e.entity].name, flag: db.entityFlag(e.entity) };
     }
-    return { color: CONTINENT_COLORS[e.continent] || EMPTY, uniform, name: CONTINENT_NAMES[e.continent] || "" };
+    return { color: CONTINENT_COLORS[e.continent] || EMPTY, uniform, name: CONTINENT_NAMES[e.continent] || "", flag: null };
 }
 
 function esc(s: string): string {
@@ -87,8 +90,104 @@ function borderInsets(prefix: string, world: number) {
     return e;
 }
 
+/** width of a character of the monospace font, in em */
+const CHAR_WIDTH = 0.6;
+const FLAG_RATIO = 4 / 3;
+
+/**
+ * Words in lines of at most maxChars characters, at most maxLines lines
+ * ("…" when cut); a longer word is cut too.
+ */
+export function wrapLines(text: string, maxChars: number, maxLines: number): string[] {
+    const lines: string[] = [];
+    let line = "";
+    for (let word of text.split(/\s+/).filter((w) => w)) {
+        if (word.length > maxChars) {
+            word = word.slice(0, Math.max(1, maxChars - 1)) + "…";
+        }
+        if (line && (line + " " + word).length > maxChars) {
+            lines.push(line);
+            line = word;
+        } else {
+            line = line ? line + " " + word : word;
+        }
+    }
+    if (line) {
+        lines.push(line);
+    }
+    if (lines.length > maxLines) {
+        lines.length = maxLines;
+        const last = lines[maxLines - 1];
+        lines[maxLines - 1] = (last.length >= maxChars ? last.slice(0, maxChars - 1) : last).replace(/\s+$/, "") + "…";
+    }
+    return lines;
+}
+
+function flagSymbol(code: string): string {
+    return `<symbol id="flag-${code}" viewBox="0 0 640 480" preserveAspectRatio="none">`
+        + `<rect width="640" height="480" fill="#fff"/>`
+        + `<image href="${flagDataUri(code)}" width="640" height="480" preserveAspectRatio="none"/></symbol>`;
+}
+
+/**
+ * The prefix, and below it the name on as many lines as the cell allows,
+ * with the flag after the last line; the whole block centered in the cell.
+ */
+function label(prefix: string, l: ICellLook, x: number, y: number, size: number, usedFlags: Set<string>): string {
+    const cx = x + size / 2;
+    const width = size * 0.86;
+    const flag = l.flag && flagDataUri(l.flag) ? l.flag : null;
+    let lines: string[] = [];
+    let nfs = Math.max(7, Math.min(18, size / 9));
+    if (size >= MIN_NAME && (l.name || flag)) {
+        const maxLines = size >= 110 ? 3 : 2;
+        // the longest word decides the font size, down to 7 px
+        const longest = Math.max(...(l.name || " ").split(/\s+/).map((w) => w.length));
+        nfs = Math.max(7, Math.min(nfs, width / (Math.max(longest, 4) * CHAR_WIDTH)));
+        lines = l.name ? wrapLines(l.name, Math.max(3, Math.floor(width / (nfs * CHAR_WIDTH))), maxLines) : [""];
+        if (flag) {
+            // the flag follows the last line: shrink the font if they do not fit
+            const flagW = nfs * 0.95 * FLAG_RATIO + (lines[lines.length - 1] ? nfs * 0.4 : 0);
+            const need = lines[lines.length - 1].length * CHAR_WIDTH * nfs + flagW;
+            if (need > width) {
+                nfs = nfs * width / need;
+            }
+        }
+        // too small to read: the flag alone
+        if (nfs < 7) {
+            nfs = Math.max(7, Math.min(18, size / 9));
+            lines = flag ? [""] : [];
+        }
+    }
+    const fs = lines.length ? Math.min(48, size * 0.22) : Math.min(64, size * 0.3);
+    const lineH = nfs * 1.2;
+    const blockH = fs * 0.8 + (lines.length ? fs * 0.35 + lines.length * lineH : 0);
+    let base = y + (size - blockH) / 2 + fs * 0.8;
+    let svg = `<text x="${cx.toFixed(1)}" y="${base.toFixed(1)}" font-size="${fs.toFixed(1)}" font-weight="bold">${esc(prefix)}</text>`;
+    base += fs * 0.35;
+    lines.forEach((line, i) => {
+        base += lineH;
+        const ty = base - nfs * 0.2;
+        if (flag && i === lines.length - 1) {
+            const fh = nfs * 0.95, fw = fh * FLAG_RATIO, gap = line ? nfs * 0.4 : 0;
+            const tw = line.length * CHAR_WIDTH * nfs;
+            const sx = cx - (tw + gap + fw) / 2;
+            usedFlags.add(flag);
+            if (line) {
+                svg += `<text x="${sx.toFixed(1)}" y="${ty.toFixed(1)}" class="n s" font-size="${nfs.toFixed(1)}" textLength="${tw.toFixed(1)}" lengthAdjust="spacingAndGlyphs">${esc(line)}</text>`;
+            }
+            svg += `<use href="#flag-${flag}" x="${(sx + tw + gap).toFixed(1)}" y="${(ty - fh * 0.82).toFixed(1)}" width="${fw.toFixed(1)}" height="${fh.toFixed(1)}"/>`;
+        } else {
+            svg += `<text class="n" x="${cx.toFixed(1)}" y="${ty.toFixed(1)}" font-size="${nfs.toFixed(1)}">${esc(line)}</text>`;
+        }
+    });
+    return svg;
+}
+
 /** smallest cell drawn, in pixels */
 const MIN_CELL = 2;
+/** smallest cell showing a name */
+const MIN_NAME = 56;
 /** smallest cell labelled */
 const MIN_LABEL = 26;
 
@@ -97,6 +196,7 @@ export function renderTile(db: CallsignDB, z: number, tx: number, ty: number, mo
     const ox = tx * 256, oy = ty * 256;
     const rects: string[] = [];
     const labels: string[] = [];
+    const usedFlags = new Set<string>();
 
     const draw = (prefix: string) => {
         const r = cellRect(prefix);
@@ -105,7 +205,9 @@ export function renderTile(db: CallsignDB, z: number, tx: number, ty: number, mo
             return;
         }
         const l = look(db, prefix, mode);
-        const split = prefix.length < MAX_LEVEL && size / 6 >= MIN_CELL && (!l.uniform || size / 6 >= MIN_LABEL);
+        // a block held by one holder stays one card, with its name, until its
+        // squares are big enough to show the name too
+        const split = prefix.length < MAX_LEVEL && size / 6 >= MIN_CELL && (!l.uniform || size / 6 >= MIN_NAME);
         if (split) {
             for (const c of ALPHABET) {
                 draw(prefix + c);
@@ -124,16 +226,7 @@ export function renderTile(db: CallsignDB, z: number, tx: number, ty: number, mo
         }
         // label the cells big enough, unless their children are labelled
         if (size >= MIN_LABEL && !(split && size / 6 >= MIN_LABEL)) {
-            const fs = Math.min(64, size * 0.3);
-            const cx = x + size / 2;
-            let text = `<text x="${cx.toFixed(1)}" y="${(y + size / 2).toFixed(1)}" font-size="${fs.toFixed(1)}" font-weight="bold">${esc(prefix)}</text>`;
-            if (size >= 80 && l.name) {
-                const nfs = Math.max(9, Math.min(18, size / 10));
-                const maxChars = Math.floor(size / (nfs * 0.55));
-                const name = l.name.length > maxChars ? l.name.slice(0, Math.max(1, maxChars - 1)) + "…" : l.name;
-                text += `<text x="${cx.toFixed(1)}" y="${(y + size / 2 + fs * 0.55 + nfs).toFixed(1)}" font-size="${nfs.toFixed(1)}">${esc(name)}</text>`;
-            }
-            labels.push(text);
+            labels.push(label(prefix, l, x, y, size, usedFlags));
         }
     };
     for (const c of ALPHABET) {
@@ -141,7 +234,8 @@ export function renderTile(db: CallsignDB, z: number, tx: number, ty: number, mo
     }
     return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" shape-rendering="geometricPrecision">
-<style>text{font-family:"Roboto Mono",Menlo,Consolas,monospace;text-anchor:middle;fill:#1d2733;paint-order:stroke;stroke:rgba(255,255,255,.75);stroke-width:2px}</style>
+<defs>${[...usedFlags].map(flagSymbol).join("")}</defs>
+<style>text{font-family:"Roboto Mono",Menlo,Consolas,monospace;text-anchor:middle;fill:#1d2733;paint-order:stroke;stroke:rgba(255,255,255,.75);stroke-width:2px}.n{stroke-width:1px;stroke:rgba(255,255,255,.6)}.s{text-anchor:start}</style>
 ${rects.join("")}
 ${labels.join("")}
 </svg>`;

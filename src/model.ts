@@ -5,6 +5,7 @@
 import { ALPHABET, LETTERS, GRID } from "./data/alphabet";
 import { IItuSeries, shortName } from "./data/itu";
 import { ICtyData, ICtyEntry, IDxccEntity } from "./data/cty";
+import { entityFlag, holderFlag } from "./data/flags";
 
 export const NONE = -1;
 export const MIXED = -2;
@@ -139,6 +140,19 @@ export class CallsignDB {
             }
         }
         return h;
+    }
+
+    /** ISO code of the holder's flag, or null */
+    holderFlag(h: number): string | null {
+        return h >= 0 ? holderFlag(shortName(this.holders[h])) : null;
+    }
+
+    /** ISO code of the entity's flag (its own, or its holder's), or null */
+    entityFlag(i: number): string | null {
+        const e = this.entities[i];
+        const p = e.primary.replace(/\/.*$/, "");
+        const h = /^[0-9A-Z]{1,}$/.test(p) ? this.owner((p + "AA").slice(0, 3)) : NONE;
+        return entityFlag(e.name, this.holderFlag(h));
     }
 
     /** holder of a prefix: an index in holders, NONE or MIXED */

@@ -3,6 +3,7 @@ include mixins
 h2
   +swatch(indexColor(h))
   = shortName(db.holders[h])
+  +flag(db.holderFlag(h))
 p.muted= db.holders[h]
 
 table.facts
