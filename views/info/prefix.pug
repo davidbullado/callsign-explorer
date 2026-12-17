@@ -40,6 +40,9 @@ else if itu.holder === NONE
 else if itu.holder === MIXED
   p Shared between several holders: zoom in.
 
+if "01Q".includes(prefix[0]) && !entry
+  +balloons()
+
 h3 DXCC
 if entry
   +entry(entry)

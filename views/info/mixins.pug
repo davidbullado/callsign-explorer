@@ -52,3 +52,13 @@ mixin entry(e)
     tr
       th Position
       td #{en.lat.toFixed(2)}, #{en.lon.toFixed(2)}
+
+mixin balloons()
+  .fun
+    p.
+      #[b 🎈 Never a real station.] No country holds callsigns starting with
+      #[b.code 0], #[b.code 1] or #[b.code Q]: Q is kept for the Q codes (QSL,
+      QTH, QRZ…), and 0 and 1 look too much like O and I. That is why pico
+      balloons sending their telemetry over WSPR (U4B, Traquito…) put it in
+      callsigns starting with 0, 1 or Q: they can never be mistaken for a
+      real station.
