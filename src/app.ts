@@ -192,6 +192,8 @@ app.get("/info/:prefix", (req, res) => {
 });
 
 app.use((req, res) => {
+    // not kept by Cloudflare: a file published later must not stay "not found"
+    res.set("Cache-Control", "no-store");
     res.status(404).send("Not found");
 });
 

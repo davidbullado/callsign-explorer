@@ -23,7 +23,7 @@ const info = $("info");
 const resultsBox = $("results");
 const input = $("q") as HTMLInputElement;
 const modeSelect = $("mode") as HTMLSelectElement;
-const COLORINGS: { [mode: string]: string } = { itu: "ITU holder", dxcc: "DXCC entity", continent: "Continent" };
+const COLORINGS: { [mode: string]: string } = { itu: "ITU holder", dxcc: "Amateur use (DXCC)", continent: "Continent" };
 
 /** what the map shows: a search highlighted, or a selected prefix */
 let highlighted: ISearchResult | null = null;

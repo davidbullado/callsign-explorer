@@ -18,7 +18,7 @@ html(lang="en")
         | Color
         select#mode
           option(value="itu") ITU holder
-          option(value="dxcc") DXCC entity
+          option(value="dxcc") Amateur use (DXCC)
           option(value="continent") Continent
     main
       #mapid
@@ -38,8 +38,8 @@ html(lang="en")
             country, a DXCC entity or a CQ zone (#[code CQ14]).
           h3 Colors
           ul
-            li #[b ITU holder]: the country (or organisation) the ITU allocated the series to.
-            li #[b DXCC entity]: the entity a contact counts for in the DXCC award, from cty.dat.
+            li #[b ITU holder]: the country (or organisation) the ITU allocated the series to, for every radio service (aircraft, ships, amateurs…).
+            li #[b Amateur use (DXCC)]: the entity an amateur contact counts for in the DXCC award, from cty.dat.
             li #[b Continent]: the continent of that entity.
           p.muted Grey: no series allocated (0, 1, Q codes…).
           h3 Data
@@ -204,7 +204,7 @@ html(lang="en")
             span.tip-icon(aria-hidden="true") ◑
             span
               b Color
-              |  by ITU holder, DXCC entity or continent (top right). Grey: not allocated;
+              |  by ITU holder, amateur use (DXCC) or continent (top right). Grey: not allocated;
               |  hatched: used without an ITU series.
         .welcome-examples
           span Try:
