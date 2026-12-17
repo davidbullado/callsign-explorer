@@ -60,7 +60,16 @@ function prefixAt(x: number, y: number, level: number): string {
     return prefix;
 }
 
+// the view in the page address: ?view=amateur (or itu, continent)
+const VIEW_NAMES: { [mode: string]: string } = { itu: "itu", dxcc: "amateur", continent: "continent" };
+
 function readMode(): string {
+    const view = new URLSearchParams(window.location.search).get("view");
+    for (const m of Object.keys(VIEW_NAMES)) {
+        if (view === VIEW_NAMES[m] || view === m) {
+            return m;
+        }
+    }
     try {
         const m = window.localStorage.getItem(MODE_KEY);
         return m === "dxcc" || m === "continent" ? m : "itu";
@@ -101,12 +110,20 @@ modeSelect.addEventListener("change", () => {
         window.localStorage.setItem(MODE_KEY, mode);
     } catch { /* private window */ }
     tiles.setUrl(tileUrl());
+    setQuery(input.value.trim());
 });
 
+/** the page address keeps the search and the view, so it can be shared */
 function setQuery(q: string) {
     input.value = q;
-    const url = q ? "?q=" + encodeURIComponent(q) : window.location.pathname;
-    window.history.replaceState(null, "", url);
+    const params: string[] = [];
+    if (q) {
+        params.push("q=" + encodeURIComponent(q));
+    }
+    if (mode !== "itu") {
+        params.push("view=" + VIEW_NAMES[mode]);
+    }
+    window.history.replaceState(null, "", params.length ? "?" + params.join("&") : window.location.pathname);
 }
 
 async function showInfo(url: string) {

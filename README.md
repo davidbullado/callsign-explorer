@@ -28,7 +28,8 @@ Three colorings:
 - **Click a square** to see its ITU series and holder, its DXCC entity, CQ and
   ITU zones, continent, local time, and the more specific prefixes inside it.
 - Holder and entity sheets list every series and prefix, and light them up.
-- The page address keeps the search (`/?q=KH6ABC`), so it can be shared.
+- The page address keeps the search and the view (`/?q=ZL&view=amateur`, or
+  `itu`, `continent`), so it can be shared.
 - **Images**: the camera button saves the part of the map on screen as a PNG,
   and a search can be saved as an image of the whole map, the rest grayed
   out, with a title and the credits (drawn in the browser from the tiles).
