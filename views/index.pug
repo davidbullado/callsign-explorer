@@ -48,15 +48,23 @@ html(lang="en")
               li
                 a(href=s.url target="_blank" rel="noopener")= s.title
                 |  — #{s.date}
-          h3 Poster
-          p
-            | The whole map with every country's name, to print or share:
-            |
-            a(href="/poster/callsign-explorer-poster.pdf" target="_blank") PDF
-            |  (vector, any size) ·
-            |
-            a(href="/poster/callsign-explorer-poster.png" target="_blank") PNG
-            |  (3000 px).
+          h3 Posters
+          p The whole map with every name, to print (PDF, vector) or share (PNG, 3000 px):
+          ul.sources
+            li
+              | ITU holders:
+              |
+              a(href="/poster/callsign-explorer-poster.pdf" target="_blank") PDF
+              |  ·
+              |
+              a(href="/poster/callsign-explorer-poster.png" target="_blank") PNG
+            li
+              | Amateur use (DXCC):
+              |
+              a(href="/poster/callsign-explorer-poster-amateur.pdf" target="_blank") PDF
+              |  ·
+              |
+              a(href="/poster/callsign-explorer-poster-amateur.png" target="_blank") PNG
           p.muted
             a(href="https://github.com/davidbullado/callsign-explorer" target="_blank" rel="noopener") Source code
             |  — free software, AGPL v3
@@ -210,6 +218,16 @@ html(lang="en")
           span Try:
           each ex in ["F4ABC", "France", "3D2", "Hawaii", "CQ14"]
             button(type="button" data-example=ex)= ex
+        p.welcome-links
+          | Posters to print:
+          |
+          a(href="/poster/callsign-explorer-poster.pdf" target="_blank") ITU holders
+          |  ·
+          |
+          a(href="/poster/callsign-explorer-poster-amateur.pdf" target="_blank") amateur use
+          |  (PDF) ·
+          |
+          a(href="https://github.com/davidbullado/callsign-explorer" target="_blank" rel="noopener") source code
         .welcome-actions
           button.welcome-start(type="button" data-welcome="close") Explore the map
     #tileversion(hidden)= version

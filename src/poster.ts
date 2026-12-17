@@ -23,8 +23,8 @@ const MONO = "'Adwaita Mono', 'Liberation Mono', monospace";
 const TITLES: { [m: string]: [string, string] } = {
     itu: ["Every amateur radio callsign prefix",
         "The country each series of callsigns is allocated to by the ITU (Appendix 42 to the Radio Regulations)"],
-    dxcc: ["Every amateur radio callsign prefix",
-        "The DXCC entity each prefix counts for (cty.dat by AD1C)"],
+    dxcc: ["Every amateur radio callsign prefix, by DXCC entity",
+        "The entity an amateur contact counts for in the DXCC award, from cty.dat by AD1C"],
 };
 
 function esc(s: string): string {
@@ -53,8 +53,11 @@ export function renderPoster(db: CallsignDB, mode: Mode, date: string): string {
 <rect width="${width}" height="${height}" fill="#10141b"/>
 <text x="${MARGIN}" y="150" class="title">${esc(title)}</text>
 <text x="${MARGIN}" y="210" class="subtitle">${esc(subtitle)}</text>
-${sample(MARGIN, "#e6e6e6", "not allocated (0, 1, Q codes)")}
-${sample(MARGIN + 560, "url(#legend-hatch)", "used without an ITU series (U0, 3D2, 1A…)")}
+${mode === "itu"
+        ? sample(MARGIN, "#e6e6e6", "not allocated (0, 1, Q codes)")
+            + sample(MARGIN + 560, "url(#legend-hatch)", "used without an ITU series (U0, 3D2, 1A…)")
+        : sample(MARGIN, "#e6e6e6", "no DXCC entity")
+            + `<text x="${MARGIN + 340}" y="272" class="legend">One color per entity: Hawaii (KH6) is not the United States</text>`}
 <text x="${MARGIN + 1340}" y="272" class="legend">Each square splits into 6 × 6 for the next character: 0–9, then A–Z</text>
 <g transform="translate(${MARGIN} ${HEADER})">
 ${area.body}

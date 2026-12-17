@@ -138,3 +138,5 @@ button.listen:hover, button.listen.playing { border-color: var(--accent); color:
 #panel .note { font-size: 12.5px; margin: -2px 0 8px; }
 #panel .fun { margin: 10px 0; padding: 8px 12px; border-left: 3px solid var(--accent); background: rgba(217, 72, 15, .06); border-radius: 4px; }
 #panel .fun p { margin: 0; }
+.welcome-links { margin: 0 0 14px; font-size: .88rem; color: var(--muted); }
+.welcome-links a { color: var(--accent); }

@@ -75,6 +75,38 @@ function look(db: CallsignDB, prefix: string, mode: Mode): ICellLook {
     return { color: CONTINENT_COLORS[e.continent] || EMPTY, uniform, name: CONTINENT_NAMES[e.continent] || "", flag: null };
 }
 
+/** one card for a mixed square: its main holder or entity, then the others */
+function mixedLook(db: CallsignDB, prefix: string, mode: Mode, l: ICellLook): ICellLook {
+    const names: string[] = [];
+    let main = "";
+    if (mode === "itu") {
+        for (const g of db.ituSeriesIn(prefix)) {
+            names.push(displayName(db.holders[g.holder]));
+        }
+    } else {
+        const e = db.dxcc(prefix);
+        if (e) {
+            main = db.entities[e.entity].name;
+            names.push(main);
+        }
+        for (const u of db.entriesUnder(prefix)) {
+            names.push(db.entities[u.entity].name);
+        }
+    }
+    const distinct = [...new Set(names)];
+    if (!distinct.length) {
+        return { ...l, uniform: true };
+    }
+    const name = main && distinct.length > 1 ? `${main}, also ${distinct.slice(1).join(", ")}` : distinct.join(", ");
+    const e = mode !== "itu" ? db.dxcc(prefix) : undefined;
+    return {
+        color: mode === "itu" ? "#cfd6de" : l.color,
+        uniform: true,
+        name,
+        flag: e && mode === "dxcc" ? db.entityFlag(e.entity) : null,
+    };
+}
+
 function esc(s: string): string {
     return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
@@ -282,6 +314,7 @@ export function renderArea(db: CallsignDB, mode: Mode, a: IArea): { body: string
     const { world, ox, oy } = a;
     const rects: string[] = [];
     const labels: string[] = [];
+    const watermarks: string[] = [];
     const usedFlags = new Set<string>();
     const hatches = new Map<string, string>();
     const hatchId = (color: string) => {
@@ -297,13 +330,24 @@ export function renderArea(db: CallsignDB, mode: Mode, a: IArea): { body: string
         if (x >= a.width || y >= a.height || x + size <= 0 || y + size <= 0) {
             return;
         }
-        const l = look(db, prefix, mode);
+        let l = look(db, prefix, mode);
+        // poster: a mixed square whose squares would be too small to read is
+        // one card, "Spain, also Balearic Is., Canary Is."
+        if (a.poster && !l.uniform && size / 6 < MIN_NAME && prefix.length >= 2) {
+            l = mixedLook(db, prefix, mode, l);
+        }
         // a block held by one holder stays one card, with its name, until its
         // squares are big enough to show the name too
         const split = splits(prefix, l, size, a.poster);
         if (split) {
             for (const c of ALPHABET) {
                 draw(prefix + c);
+            }
+            // poster: the first character of a split block, large and faint,
+            // as large as on the cards of the blocks kept whole (Q, 0)
+            if (a.poster && prefix.length === 1) {
+                const fs = size * 0.3;
+                watermarks.push(`<text class="w" x="${(x + size / 2).toFixed(1)}" y="${(y + size / 2 + fs * 0.36).toFixed(1)}" font-size="${fs.toFixed(1)}">${esc(prefix)}</text>`);
             }
         } else {
             // rounded cards with a small gap, as on IPv4 Explorer; the larger
@@ -326,12 +370,12 @@ export function renderArea(db: CallsignDB, mode: Mode, a: IArea): { body: string
         draw(c);
     }
     return {
-        body: rects.join("") + "\n" + labels.join(""),
+        body: rects.join("") + "\n" + watermarks.join("") + "\n" + labels.join(""),
         defs: [...usedFlags].map(flagSymbol).join("") + [...hatches].map(([c, id]) => hatchPattern(id, c)).join(""),
     };
 }
 
-export const LABEL_STYLE = `text{font-family:"Roboto Mono",Menlo,Consolas,monospace;text-anchor:middle;fill:#1d2733;paint-order:stroke;stroke:rgba(255,255,255,.75);stroke-width:2px}.n{stroke-width:1px;stroke:rgba(255,255,255,.6)}.s{text-anchor:start}`;
+export const LABEL_STYLE = `text{font-family:"Roboto Mono",Menlo,Consolas,monospace;text-anchor:middle;fill:#1d2733;paint-order:stroke;stroke:rgba(255,255,255,.75);stroke-width:2px}.n{stroke-width:1px;stroke:rgba(255,255,255,.6)}.s{text-anchor:start}.w{font-weight:bold;fill:rgba(20,28,40,.3);stroke:rgba(255,255,255,.55);stroke-width:3px}`;
 
 export function renderTile(db: CallsignDB, z: number, tx: number, ty: number, mode: Mode): string {
     const area = renderArea(db, mode, { world: 256 * Math.pow(2, z), ox: tx * 256, oy: ty * 256, width: 256, height: 256 });
