@@ -85,5 +85,13 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See [LICENSE](LICENSE).
 
-The license covers this code, not the data: the ITU table and cty.dat are
-downloaded from their authors and keep their own terms.
+The license covers this code, not the data and the works it uses, which keep
+their own terms (full texts in [public/licenses.txt](public/licenses.txt),
+served at /licenses.txt):
+
+- ITU table of call sign series: © ITU, used for non-commercial purposes with
+  the source acknowledged, as the ITU website terms of use allow;
+- cty.dat: © Jim Reisert AD1C, MIT license;
+- flag-icons: © Panayiotis Lipiridis, MIT license;
+- Leaflet: © Volodymyr Agafonkin, CloudMade, BSD 2-Clause license;
+- Adwaita Sans and Mono (posters): SIL Open Font License 1.1.

@@ -13,13 +13,13 @@ export const SOURCES = {
     itu: {
         url: "https://www.itu.int/gladapp/Allocation/CallSigns",
         file: "itu-callsigns.html",
-        title: "ITU, Table of allocation of international call sign series (Appendix 42 to the Radio Regulations)",
+        title: "© ITU, Table of allocation of international call sign series (Appendix 42 to the Radio Regulations)",
         check: (s: string) => parseItuTable(s),
     },
     cty: {
         url: "https://www.country-files.com/cty/cty.dat",
         file: "cty.dat",
-        title: "cty.dat by AD1C, country-files.com",
+        title: "cty.dat by Jim Reisert AD1C, country-files.com (MIT license)",
         check: (s: string) => parseCty(s),
     },
 };

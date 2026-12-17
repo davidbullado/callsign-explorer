@@ -63,8 +63,8 @@ ${mode === "itu"
 ${area.body}
 </g>
 <text x="${MARGIN}" y="${HEADER + MAP + 90}" class="site">callsign.dev.sarl</text>
-<text x="${MARGIN + 400}" y="${HEADER + MAP + 88}" class="foot">Data: ITU, Table of allocation of international call sign series · cty.dat by Jim Reisert AD1C (country-files.com) · ${esc(date)}</text>
-<text x="${MARGIN + 400}" y="${HEADER + MAP + 128}" class="foot">Flags: flag-icons (MIT) · Map: Callsign Explorer, free software (GNU AGPL v3)</text>
+<text x="${MARGIN + 400}" y="${HEADER + MAP + 88}" class="foot">Data: © ITU, Table of allocation of international call sign series · cty.dat © Jim Reisert AD1C, country-files.com (MIT) · ${esc(date)}</text>
+<text x="${MARGIN + 400}" y="${HEADER + MAP + 128}" class="foot">Flags: flag-icons © Panayiotis Lipiridis (MIT) · Map: Callsign Explorer, free software (GNU AGPL v3) · Licenses: callsign.dev.sarl/licenses.txt</text>
 </svg>`;
 }
 

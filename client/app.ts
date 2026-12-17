@@ -96,7 +96,7 @@ const tiles = L.tileLayer(tileUrl(), {
     maxZoom: 11,
     noWrap: true,
     bounds: [[0, 0], [-256, 256]],
-    attribution: 'Data: <a href="https://www.itu.int/gladapp/Allocation/CallSigns" target="_blank" rel="noopener">ITU</a>, '
+    attribution: 'Data: <a href="https://www.itu.int/gladapp/Allocation/CallSigns" target="_blank" rel="noopener">© ITU</a>, '
         + '<a href="https://www.country-files.com" target="_blank" rel="noopener">cty.dat AD1C</a>',
 }).addTo(map);
 map.fitBounds([[0, 0], [-256, 256]]);
